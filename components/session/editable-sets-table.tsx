@@ -14,6 +14,7 @@ import type { IntraSetRecommendation } from '@/lib/intra-set-autoregulation';
 import type { GymLoadConstraints } from '@/lib/gym-loads';
 import { constrainGymWeight, gymWeightOptions } from '@/lib/gym-loads';
 import { suggestNextWeight, type ReadinessSignal } from '@/lib/progression';
+import { suggestD2NextTopSet } from '@/lib/d2';
 import { estimate1RM, estimateRepMax } from '@/lib/stats';
 import {
   loadPreferences,
@@ -137,6 +138,26 @@ function initialDraft(
   loadConstraints: GymLoadConstraints | null,
 ): DraftSet {
   const workingSets = sets.filter((set) => !set.isWarmup);
+
+  // D2-tagged exercise (personal layer): before anything is logged this
+  // session, its own top-set rule overrides the "same as last time"
+  // previous-row match below - see lib/d2.ts suggestD2NextTopSet. Once a set
+  // is logged this session, the usual per-row history/continuation matching
+  // resumes for the remaining rows.
+  if (workingSets.length === 0 && lastPerformance && pe.exercise.d2Tag) {
+    const advice = suggestD2NextTopSet(
+      pe.exercise.d2Tag,
+      { weight: lastPerformance.maxWeight, reps: lastPerformance.repsAtMaxWeight },
+      pe.exercise.category,
+      loadConstraints,
+    );
+    return {
+      weight: advice.action === 'no-history' ? lastPerformance.maxWeight : advice.weight,
+      reps: lastPerformance.repsAtMaxWeight,
+      rir: pe.targetRIR,
+    };
+  }
+
   const previousRow = lastPerformance?.sets[workingSets.length];
   if (previousRow) {
     return { weight: previousRow.weight, reps: previousRow.reps, rir: previousRow.rir };

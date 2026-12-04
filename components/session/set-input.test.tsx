@@ -946,3 +946,106 @@ describe('SetInput distance unit (issue #582)', () => {
     expect(screen.getByRole('button', { name: /log the set/i })).toBeDisabled();
   });
 });
+
+// D2 training method (personal layer, not upstream GymCoach): a tagged
+// exercise prefills from suggestD2NextTopSet instead of double progression,
+// and offers the pain button (spec 1.5).
+describe('SetInput D2 training method', () => {
+  const lastPerformance = {
+    sessionStartedAt: '2026-06-01T12:00:00.000Z',
+    sets: [{ weight: 100, reps: 11, rir: 1 }],
+    maxWeight: 100,
+    repsAtMaxWeight: 11,
+    cardio: null,
+  };
+
+  it('prefills the increase-weight advice for a D2-tagged exercise, not double progression', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const d2Pe = { ...pe, exercise: { ...exo, d2Tag: 'D2' as const } };
+    render(
+      <SetInput
+        programExercise={d2Pe}
+        existingSets={[]}
+        lastPerformance={lastPerformance}
+        readiness={null}
+        deloadActive={false}
+        unit="KG"
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /log the set/i }));
+    // 11 reps > 10: D2 adds the compound increment (2.5 kg), not the
+    // double-progression suggestion (which would also progress here, but via
+    // a different rule and reps prefill).
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ weight: 102.5, reps: 11 }),
+    );
+  });
+
+  it('holds the weight for a SAFE-tagged exercise even after a strong top set', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const safePe = { ...pe, exercise: { ...exo, category: 'ISOLATION' as const, d2Tag: 'SAFE' as const } };
+    render(
+      <SetInput
+        programExercise={safePe}
+        existingSets={[]}
+        lastPerformance={{ ...lastPerformance, maxWeight: 20, repsAtMaxWeight: 20 }}
+        readiness={null}
+        deloadActive={false}
+        unit="KG"
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /log the set/i }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ weight: 20, reps: 20 }));
+  });
+
+  it('shows no pain button for an untagged exercise', () => {
+    render(
+      <SetInput
+        programExercise={pe}
+        existingSets={[]}
+        lastPerformance={undefined}
+        readiness={null}
+        deloadActive={false}
+        unit="KG"
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Pain' })).not.toBeInTheDocument();
+  });
+
+  it('pain button fills a half-weight drop set and suggests the mapped swap', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const d2Pe = {
+      ...pe,
+      exercise: { ...exo, name: 'Seated leg curl', d2Tag: 'D2' as const },
+    };
+    render(
+      <SetInput
+        programExercise={d2Pe}
+        existingSets={[]}
+        lastPerformance={{ ...lastPerformance, maxWeight: 40, repsAtMaxWeight: 8 }}
+        readiness={null}
+        deloadActive={false}
+        unit="KG"
+        onSubmit={onSubmit}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Pain' }));
+    expect(
+      screen.getByText('Filled a drop set at half weight. Or replace the exercise with: Lying leg curl.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /log the set/i }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ weight: 20, isDropSet: true }),
+    );
+  });
+});

@@ -13,6 +13,7 @@ import {
   SORENESS_HOLD_AT_OR_ABOVE,
   type ReadinessSignal,
 } from '@/lib/progression';
+import { suggestD2NextTopSet, type D2Advice } from '@/lib/d2';
 import { formatWeight } from '@/lib/units';
 import { formatCardioSet, type DistanceUnit } from '@/lib/cardio';
 import { useDistanceUnit } from '@/components/shared/distance-unit-provider';
@@ -109,6 +110,20 @@ export function ExerciseCard({
     deloadActive,
     loadConstraints,
   );
+  // D2 training method (personal layer): a tagged exercise swaps the usual
+  // double-progression suggestion below for its own top-set rule, which the
+  // readiness/deload auto-regulation above does not apply to.
+  const d2Advice: D2Advice | null =
+    !isCardio && exo.d2Tag
+      ? suggestD2NextTopSet(
+          exo.d2Tag,
+          lastPerformance
+            ? { weight: lastPerformance.maxWeight, reps: lastPerformance.repsAtMaxWeight }
+            : null,
+          exo.category,
+          loadConstraints,
+        )
+      : null;
   const groupSoreness = readiness?.soreness?.[exo.muscleGroup];
   const sorenessHigh =
     typeof groupSoreness === 'number' && groupSoreness >= SORENESS_HOLD_AT_OR_ABOVE;
@@ -186,6 +201,11 @@ export function ExerciseCard({
           <Badge variant="outline">
             {exerciseT(`categories.${exerciseCategoryMessageKeys[exo.category]}`)}
           </Badge>
+          {exo.d2Tag && (
+            <Badge variant={exo.d2Tag === 'D2' ? 'default' : 'outline'}>
+              {exo.d2Tag === 'D2' ? 'D2' : 'Safe'}
+            </Badge>
+          )}
           {gymName && <Badge variant="outline">{gymName}</Badge>}
           {loadConstraints?.isAvailable === false && (
             <Badge variant="destructive">{t('notAvailable')}</Badge>
@@ -268,7 +288,43 @@ export function ExerciseCard({
           </div>
         )}
 
-        {!isCardio && suggestion.weight != null && (
+        {!isCardio && d2Advice && d2Advice.action !== 'no-history' && (
+          <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
+            <div className="flex items-center gap-2">
+              {d2Advice.action === 'increase-weight' ? (
+                <TrendingUp className="size-4 text-primary" />
+              ) : (
+                <Lightbulb className="size-4 text-primary" />
+              )}
+              <span className="flex-1">
+                D2 top set:{' '}
+                <span className="font-medium">
+                  {formatWeight(d2Advice.weight, unit, { decimals: 2, group: false, locale })}
+                </span>
+                {d2Advice.action !== 'hold-beat-reps' && (
+                  <span
+                    className={`ml-1 text-xs ${d2Advice.action === 'drop-back' ? 'text-destructive' : 'text-primary'}`}
+                  >
+                    ({d2Advice.delta > 0 ? '+' : ''}
+                    {formatWeight(d2Advice.delta, unit, { decimals: 2, group: false, locale })})
+                  </span>
+                )}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {d2Advice.action === 'increase-weight' &&
+                'Last top set went above 10 reps - add weight this time.'}
+              {d2Advice.action === 'drop-back' &&
+                'Last top set stayed under 6 reps - the weight was too heavy, drop back a step.'}
+              {d2Advice.action === 'hold-beat-reps' &&
+                (exo.d2Tag === 'SAFE'
+                  ? 'Same weight - beat last time\'s reps, or add a drop set.'
+                  : 'Same weight - beat last time\'s reps.')}
+            </p>
+          </div>
+        )}
+
+        {!isCardio && !exo.d2Tag && suggestion.weight != null && (
           <div className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm">
             <div className="flex items-center gap-2">
               {suggestion.reason === 'progression' ? (

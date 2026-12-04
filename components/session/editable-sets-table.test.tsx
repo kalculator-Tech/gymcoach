@@ -683,6 +683,45 @@ describe('EditableSetsTable', () => {
     expect(screen.getAllByText('25').length).toBeGreaterThan(0);
   });
 
+  // D2 training method (personal layer): the top-set rule in lib/d2.ts must
+  // win over the plain previous-row match above for a D2-tagged exercise's
+  // first set of the session - regression for a bug where the table showed
+  // the raw 60kg/11 from last time instead of the D2-advised 62.5kg.
+  it('prefills the first set from the D2 advice instead of the raw previous-session row', () => {
+    render(
+      <EditableSetsTable
+        programExercise={
+          {
+            id: 'pe-1',
+            exerciseId: 'exercise-1',
+            targetSets: 3,
+            targetRepsMin: 8,
+            targetRepsMax: 12,
+            targetRIR: 2,
+            exercise: { id: 'exercise-1', name: 'Squat', category: 'COMPOUND', d2Tag: 'D2' },
+          } as never
+        }
+        sets={[]}
+        lastPerformance={{
+          sessionStartedAt: '2026-07-01T10:00:00.000Z',
+          sets: [{ weight: 60, reps: 11, rir: 2 }],
+          maxWeight: 60,
+          repsAtMaxWeight: 11,
+          cardio: null,
+        }}
+        readiness={null}
+        deloadActive={false}
+        unit="KG"
+        onSubmit={vi.fn()}
+        onDeleteSet={vi.fn()}
+        onUpdateSet={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /weight/i })).toHaveTextContent('62.5');
+    expect(screen.getByRole('button', { name: /repetitions/i })).toHaveTextContent('11');
+  });
+
   it('applies the next-set recommendation on demand and restores it after manual changes', async () => {
     const completedSet: PendingSet = {
       localId: 'local-recommendation-1',

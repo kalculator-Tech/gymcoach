@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MuscleGroup, ExerciseCategory, EquipmentType } from '@/lib/prisma-client';
+import { MuscleGroup, ExerciseCategory, EquipmentType, D2Tag } from '@/lib/prisma-client';
 
 export const muscleGroupValues = Object.values(MuscleGroup) as [MuscleGroup, ...MuscleGroup[]];
 export const exerciseCategoryValues = Object.values(ExerciseCategory) as [
@@ -10,6 +10,7 @@ export const equipmentTypeValues = Object.values(EquipmentType) as [
   EquipmentType,
   ...EquipmentType[],
 ];
+export const d2TagValues = Object.values(D2Tag) as [D2Tag, ...D2Tag[]];
 
 export const exerciseInputSchema = z.object({
   name: z.string().trim().min(1, 'Name required').max(120, 'Too long'),
@@ -21,6 +22,9 @@ export const exerciseInputSchema = z.object({
   // tonnage includes User.bodyweight.
   usesBodyweight: z.coerce.boolean().default(false),
   equipmentType: z.enum(equipmentTypeValues).default('OTHER'),
+  // D2 training-method tag (personal layer, lib/d2.ts). Optional and
+  // user-editable: null leaves the exercise out of the D2 set flow.
+  d2Tag: z.enum(d2TagValues).optional().nullable(),
 });
 
 export type ExerciseInput = z.infer<typeof exerciseInputSchema>;

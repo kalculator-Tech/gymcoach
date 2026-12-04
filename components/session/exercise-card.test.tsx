@@ -432,3 +432,79 @@ describe('ExerciseCard cardio target', () => {
     expect(screen.queryByText(/^Target:/)).not.toBeInTheDocument();
   });
 });
+
+// D2 training method (personal layer, not upstream GymCoach): a tagged
+// exercise swaps the double-progression suggestion for its own top-set rule.
+describe('ExerciseCard D2 training method', () => {
+  function renderD2(d2Tag: 'D2' | 'SAFE', lastPerf: SerializedLastPerformance | undefined) {
+    const d2Pe: ProgramExercise & { exercise: Exercise } = {
+      ...pe,
+      exercise: { ...exo, d2Tag },
+    };
+    return render(
+      <ExerciseCard
+        programExercise={d2Pe}
+        lastPerformance={lastPerf}
+        readiness={null}
+        deloadActive={false}
+        unit="KG"
+      />,
+    );
+  }
+
+  it('shows a D2 badge next to the category badges', () => {
+    renderD2('D2', lastPerf);
+    expect(screen.getByText('D2')).toBeInTheDocument();
+  });
+
+  it('shows a Safe badge for a SAFE-tagged exercise', () => {
+    renderD2('SAFE', lastPerf);
+    expect(screen.getByText('Safe')).toBeInTheDocument();
+  });
+
+  it('shows no badge for an untagged exercise', () => {
+    renderCard(null);
+    expect(screen.queryByText('D2')).not.toBeInTheDocument();
+    expect(screen.queryByText('Safe')).not.toBeInTheDocument();
+  });
+
+  it('suggests adding weight when the last top set went above 10 reps', () => {
+    renderD2('D2', { ...lastPerf, repsAtMaxWeight: 11 }); // 100 kg x 11 reps
+    expect(screen.getByText(/D2 top set:/)).toBeInTheDocument();
+    expect(screen.getByText('102.5 kg')).toBeInTheDocument();
+    expect(screen.getByText('(+2.5 kg)')).toBeInTheDocument();
+    expect(
+      screen.getByText('Last top set went above 10 reps - add weight this time.'),
+    ).toBeInTheDocument();
+  });
+
+  it('holds the weight and asks to beat reps in the 6-10 range', () => {
+    renderD2('D2', lastPerf); // 100 kg x 10 reps is in range
+    expect(screen.getByText("Same weight - beat last time's reps.")).toBeInTheDocument();
+    expect(screen.queryByText(/^\(\+/)).not.toBeInTheDocument();
+  });
+
+  it('suggests dropping back a step under 6 reps', () => {
+    renderD2('D2', { ...lastPerf, repsAtMaxWeight: 5 });
+    expect(screen.getByText('97.5 kg')).toBeInTheDocument();
+    expect(screen.getByText('(-2.5 kg)')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Last top set stayed under 6 reps - the weight was too heavy, drop back a step.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('never suggests more weight for a SAFE-tagged exercise, regardless of reps', () => {
+    renderD2('SAFE', { ...lastPerf, repsAtMaxWeight: 20 });
+    expect(screen.getByText('100 kg')).toBeInTheDocument();
+    expect(
+      screen.getByText("Same weight - beat last time's reps, or add a drop set."),
+    ).toBeInTheDocument();
+  });
+
+  it('shows nothing D2-specific without any prior history', () => {
+    renderD2('D2', undefined);
+    expect(screen.queryByText(/D2 top set:/)).not.toBeInTheDocument();
+  });
+});

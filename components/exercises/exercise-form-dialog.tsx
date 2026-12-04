@@ -34,6 +34,7 @@ import {
   muscleGroupValues,
   type ExerciseInput,
 } from '@/lib/schemas/exercise';
+import type { D2Tag } from '@/lib/prisma-client';
 import {
   equipmentTypeMessageKeys,
   exerciseCategoryMessageKeys,
@@ -55,7 +56,12 @@ const DEFAULT_VALUES: ExerciseInput = {
   notes: '',
   usesBodyweight: false,
   equipmentType: 'OTHER',
+  d2Tag: null,
 };
+
+// Sentinel for the "no tag" option: Radix Select does not accept an empty
+// string as an item value.
+const NO_D2_TAG = 'none';
 
 export function ExerciseFormDialog({ open, onOpenChange, mode, exercise }: Props) {
   const t = useTranslations('exercises');
@@ -77,6 +83,7 @@ export function ExerciseFormDialog({ open, onOpenChange, mode, exercise }: Props
           notes: exercise.notes ?? '',
           usesBodyweight: exercise.usesBodyweight,
           equipmentType: exercise.equipmentType,
+          d2Tag: exercise.d2Tag,
         });
       } else {
         form.reset(DEFAULT_VALUES);
@@ -177,6 +184,25 @@ export function ExerciseFormDialog({ open, onOpenChange, mode, exercise }: Props
                     {t(`equipmentTypes.${equipmentTypeMessageKeys[type]}`)}
                   </SelectItem>
                 ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="d2Tag">D2 training method</Label>
+            <Select
+              value={form.watch('d2Tag') ?? NO_D2_TAG}
+              onValueChange={(v) =>
+                form.setValue('d2Tag', v === NO_D2_TAG ? null : (v as D2Tag))
+              }
+            >
+              <SelectTrigger id="d2Tag">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_D2_TAG}>Not tagged</SelectItem>
+                <SelectItem value="D2">D2 - add weight when it earns it</SelectItem>
+                <SelectItem value="SAFE">Safe - reps or a drop set, never forced weight</SelectItem>
               </SelectContent>
             </Select>
           </div>

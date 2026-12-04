@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { suggestNextWeight, weightIncrement, type ReadinessSignal } from '@/lib/progression';
+import { suggestD2NextTopSet, painDropSet, suggestPainSwap } from '@/lib/d2';
 import {
   distanceToM,
   formatDuration,
@@ -151,6 +152,11 @@ export function SetInput({
   // in the user's unit, and logging it untouched stores these exact meters.
   const [parsedDistanceM, setParsedDistanceM] = useState<number | null>(null);
   const [gymEquipmentId, setGymEquipmentId] = useState('');
+  // D2 pain button (personal layer, spec 1.5): fills a half-weight drop set
+  // and, when a similar exercise is mapped, shows it as a swap suggestion.
+  // Never logs or swaps on its own - the lifter still confirms with Log set,
+  // and a swap is done through the existing "Replace exercise" menu.
+  const [painHint, setPainHint] = useState<string | null>(null);
 
   // Re-init when the exercise changes or a set changes. exerciseId is part of
   // the key because an in-session replace keeps the program row id.
@@ -172,6 +178,7 @@ export function SetInput({
     setAiText('');
     setAiHint(null);
     setParsedDistanceM(null);
+    setPainHint(null);
     const recentEquipmentId = existingSets.at(-1)?.gymEquipmentId ?? '';
     setGymEquipmentId(
       equipmentOptions.some((equipment) => equipment.id === recentEquipmentId)
@@ -210,6 +217,17 @@ export function SetInput({
   }
   function adjustReps(delta: number) {
     setForm((f) => ({ ...f, reps: Math.max(0, f.reps + delta) }));
+  }
+
+  function handlePain() {
+    const drop = painDropSet({ weight: form.weight, reps: form.reps });
+    setForm((f) => ({ ...f, weight: drop.weight, reps: drop.reps, isDropSet: true }));
+    const swap = suggestPainSwap(programExercise.exercise.name);
+    setPainHint(
+      swap
+        ? `Filled a drop set at half weight. Or replace the exercise with: ${swap}.`
+        : 'Filled a drop set at half weight.',
+    );
   }
 
   // Quick entry: parse shorthand like "100x8@9" and fill the classic fields.
@@ -675,7 +693,13 @@ export function SetInput({
                 />
                 <span>{t('warmup')}</span>
               </label>
+              {programExercise.exercise.d2Tag && (
+                <Button type="button" variant="outline" size="sm" onClick={handlePain}>
+                  Pain
+                </Button>
+              )}
             </div>
+            {painHint && <p className="text-xs text-muted-foreground">{painHint}</p>}
           </>
         )}
 
@@ -796,7 +820,28 @@ function computeInitial(
     };
   }
 
-  // 2. Otherwise, pre-fill with the suggestion (double progression algo). If
+  // 2. Otherwise, pre-fill with the suggestion. A D2-tagged exercise (personal
+  //    layer) uses its own top-set rule instead of the double-progression
+  //    algorithm below - see lib/d2.ts suggestD2NextTopSet.
+  if (lastPerf && pe.exercise.d2Tag) {
+    const advice = suggestD2NextTopSet(
+      pe.exercise.d2Tag,
+      { weight: lastPerf.maxWeight, reps: lastPerf.repsAtMaxWeight },
+      pe.exercise.category,
+      loadConstraints,
+    );
+    return {
+      weight: advice.action === 'no-history' ? lastPerf.maxWeight : advice.weight,
+      reps: lastPerf.repsAtMaxWeight,
+      rir: pe.targetRIR,
+      durationInput: '',
+      distanceInput: '',
+      isWarmup: false,
+      isDropSet: false,
+      notes: '',
+    };
+  }
+  // 2b. Otherwise, pre-fill with the suggestion (double progression algo). If
   //    progressing, aim for the bottom of the rep range with the heavier
   //    load; otherwise try to beat the previous reps (at least match them).
   if (lastPerf) {
