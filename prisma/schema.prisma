@@ -188,6 +188,11 @@ model Exercise {
   // Starred by the user: pinned at the top of the catalog and of the
   // in-session add/replace pickers (issue #404).
   isFavorite        Boolean                @default(false)
+  // D2 training-method tag (personal layer, not upstream GymCoach): D2 marks
+  // a big, stable lift that can take more weight; SAFE marks one that should
+  // only get more reps or a drop set, never forced extra load. Null = not
+  // tagged, so the D2 set flow and progression rule leave the exercise alone.
+  d2Tag             D2Tag?
   createdAt         DateTime               @default(now())
   programExercises  ProgramExercise[]
   sessionExercises  SessionExercise[]
@@ -197,6 +202,12 @@ model Exercise {
   gymEquipmentLinks GymEquipmentExercise[]
 
   @@unique([userId, name])
+}
+
+// D2 training-method tag (personal layer on top of upstream GymCoach).
+enum D2Tag {
+  D2
+  SAFE
 }
 
 enum EquipmentType {

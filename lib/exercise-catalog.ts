@@ -2,6 +2,7 @@ import {
   MuscleGroup,
   ExerciseCategory,
   EquipmentType,
+  D2Tag,
   type PrismaClient,
 } from '@/prisma/generated/client';
 
@@ -19,6 +20,9 @@ export interface CatalogExercise {
   defaultRestSec: number;
   usesBodyweight?: boolean;
   notes?: string;
+  // Default D2 training-method tag (personal layer). Omitted = left
+  // untagged; the user can change any tag afterward.
+  d2Tag?: D2Tag;
 }
 
 export const EXERCISE_CATALOG: CatalogExercise[] = [
@@ -30,6 +34,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 150,
     notes: 'Bar in the heel of the palm, wrist aligned with the forearm. Elbows at 45 degrees from the torso. Touch the chest.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Incline dumbbell press (30 deg)',
@@ -38,6 +43,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 120,
     notes: 'Bench at 30 degrees. Tempo 3-0-1-0. Do not lock the elbows at the top. Upper-chest focus.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Pec deck (or cable fly)',
@@ -46,6 +52,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 75,
     notes: 'Elbows 5 to 10 degrees below the shoulder line. Driven by the elbows. Pause at the stretch and at the contraction.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Back
@@ -73,6 +80,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 120,
     notes: 'Torso 30 to 45 degrees, flat back. Pull toward the navel. Elbows close to the body.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Seated cable row (close handles)',
@@ -81,6 +89,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 90,
     notes: 'Parallel handles. Pull toward the navel. Squeeze the shoulder blades. Elbows close to the body.',
+    d2Tag: D2Tag.D2,
   },
 
   // Shoulders
@@ -91,6 +100,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 120,
     notes: 'Bench at 90 degrees with a backrest. No lower-back arch. Lower down to the ears.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Cable lateral raises',
@@ -99,6 +109,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 60,
     notes: 'Cable in front of the body. Elbow slightly bent. Lead with the elbow. Stop at shoulder height. Slow descent.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Machine rear delt fly',
@@ -107,6 +118,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 60,
     notes: 'Reverse pec deck. Driven by the elbows toward the back. Palms facing the floor. Squeeze 1s.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Biceps
@@ -117,6 +129,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 75,
     notes: 'No swinging. Squeeze 1s at the top. Elbows close to the body.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Incline dumbbell curl (bench 60 deg)',
@@ -125,6 +138,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 75,
     notes: 'Bench at 60 degrees. Elbows behind the torso, fixed. Supinate on the way up. Full stretch at the bottom (Maeo 2021).',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Triceps
@@ -136,6 +150,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     defaultRestSec: 75,
     usesBodyweight: true,
     notes: 'Vertical torso for triceps focus. On an assisted machine, log the machine assistance setting as the added load.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Triceps pushdown (rope)',
@@ -144,6 +159,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 60,
     notes: 'Elbows pinned to the body. Spread the rope at the bottom. Do not snap the elbow into lockout (95% max extension).',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Quads
@@ -154,6 +170,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 150,
     notes: 'Depth to parallel thighs. Controlled 3s descent.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Leg extension',
@@ -162,6 +179,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 75,
     notes: 'Pause 1s at the top. Neutral feet.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Walking lunges with dumbbells',
@@ -170,6 +188,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 90,
     notes: 'Knee to 1 cm from the floor, no bounce.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Hamstrings
@@ -188,6 +207,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 75,
     notes: 'Pause 1s at the contraction. Full range of motion.',
+    d2Tag: D2Tag.D2,
   },
 
   // Glutes
@@ -208,6 +228,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 60,
     notes: 'Pause 1s at the contraction.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Calves
@@ -218,6 +239,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 60,
     notes: 'Gastrocnemius (legs straight). Full range, pause 1s at the bottom. No bounce.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Seated calf raise machine',
@@ -226,6 +248,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 60,
     notes: 'Soleus (legs bent 90 degrees). Pause at the bottom stretch. Tempo 3-1-1-1. No bounce.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Abs
@@ -268,6 +291,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 120,
     notes: 'Dumbbells let each side work independently. Wrists stacked over the elbows. Touch at chest level, do not lock out hard.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Machine chest press',
@@ -276,6 +300,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 90,
     notes: 'Handles at mid-chest height. Drive through the chest, stop just short of lockout. Great for pushing close to failure safely.',
+    d2Tag: D2Tag.D2,
   },
 
   // Back
@@ -286,6 +311,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 120,
     notes: 'Palms facing, shoulder-width handle. Pull to the upper chest, drive the elbows down and back.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Straight-arm cable pulldown',
@@ -302,6 +328,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 90,
     notes: 'Chest pad removes lower-back fatigue. Row to the torso, squeeze the shoulder blades, control the stretch.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Single-arm dumbbell row',
@@ -310,6 +337,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 90,
     notes: 'Knee and hand on the bench, flat back. Pull toward the hip, elbow close to the body. Full stretch at the bottom.',
+    d2Tag: D2Tag.D2,
   },
 
   // Shoulders
@@ -320,6 +348,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 150,
     notes: 'Brace the core, glutes tight, no excessive arch. Bar travels over the mid-foot. Lock out with the head through.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Dumbbell lateral raise',
@@ -328,6 +357,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 60,
     notes: 'Slight forward lean, elbows soft. Lead with the elbows to shoulder height. Control the descent, no swinging.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Face pull (rope)',
@@ -336,6 +366,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 60,
     notes: 'Cable at face height. Pull the rope apart toward the forehead, externally rotate. Rear delts and upper back.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Biceps
@@ -346,6 +377,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 60,
     notes: 'Constant cable tension through the range. Elbows pinned. Squeeze 1s at the top, no swinging.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Concentration curl',
@@ -354,6 +386,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 60,
     notes: 'Seated, elbow braced on the inner thigh. Strict, full contraction. High peak-contraction tension.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Forearms
@@ -364,6 +397,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 60,
     notes: 'Forearms on the thighs or a bench, palms up. Let the bar roll to the fingers, then curl the wrists up. Full range, no momentum.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'Reverse EZ-bar curl',
@@ -372,6 +406,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 60,
     notes: 'Pronated (palms down) grip. Targets the brachioradialis and wrist extensors. Lighter load, strict tempo.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Biceps (brachialis emphasis)
@@ -382,6 +417,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.DUMBBELL,
     defaultRestSec: 60,
     notes: 'Neutral grip throughout. Emphasizes the brachialis and brachioradialis. Elbows fixed, no swinging.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Triceps
@@ -400,6 +436,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.CABLE,
     defaultRestSec: 60,
     notes: 'Rope from a low or high pulley, facing away. Long-head stretch overhead. Extend fully, keep the elbows in.',
+    d2Tag: D2Tag.SAFE,
   },
   {
     name: 'EZ-bar skull crusher',
@@ -408,6 +445,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.BARBELL,
     defaultRestSec: 75,
     notes: 'Lower to the forehead or behind the head for more stretch. Elbows pointing up, kept narrow. Controlled descent.',
+    d2Tag: D2Tag.SAFE,
   },
 
   // Quads
@@ -418,6 +456,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 150,
     notes: 'Feet mid-platform, shoulder width. Lower until the knees reach the chest without the lower back rounding. Do not lock out hard.',
+    d2Tag: D2Tag.D2,
   },
   {
     name: 'Goblet squat',
@@ -444,6 +483,7 @@ export const EXERCISE_CATALOG: CatalogExercise[] = [
     equipmentType: EquipmentType.MACHINE,
     defaultRestSec: 75,
     notes: 'Hips pinned to the pad. Curl fully, pause 1s at the contraction, control the negative. No hip lift.',
+    d2Tag: D2Tag.D2,
   },
 
   // Glutes

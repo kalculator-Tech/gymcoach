@@ -183,6 +183,7 @@ function exercise(id: string, name: string): Exercise {
     usesBodyweight: false,
     equipmentType: 'BARBELL',
     isFavorite: false,
+    d2Tag: null,
     createdAt: new Date(),
   };
 }

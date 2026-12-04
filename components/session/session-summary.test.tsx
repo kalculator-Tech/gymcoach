@@ -18,6 +18,7 @@ const exo: Exercise = {
   usesBodyweight: false,
   equipmentType: 'BARBELL',
   isFavorite: false,
+  d2Tag: null,
   createdAt: new Date(),
 };
 

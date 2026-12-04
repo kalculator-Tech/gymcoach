@@ -34,6 +34,7 @@ function exercise(over: Partial<Exercise>): Exercise {
     usesBodyweight: false,
     equipmentType: over.equipmentType ?? 'OTHER',
     isFavorite: over.isFavorite ?? false,
+    d2Tag: over.d2Tag ?? null,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     ...over,
   };
