@@ -35,6 +35,7 @@ import { DeloadBanner } from '@/components/progress/deload-banner';
 import { BodyweightCard } from '@/components/progress/bodyweight-card';
 import { MeasurementsCard } from '@/components/progress/measurements-card';
 import { PhotosCard } from '@/components/progress/photos-card';
+import { CheckInSection } from '@/components/progress/check-in-section';
 import { ConditioningCard } from '@/components/progress/conditioning-card';
 import { cardioDistanceUnit } from '@/lib/cardio';
 import { RecordsCard } from '@/components/progress/records-card';
@@ -392,6 +393,13 @@ export default async function ProgressPage(
     select: { id: true, takenAt: true, note: true },
   });
 
+  // D2 Coach personal layer (Phase 4): weekly / week-6 check-in history.
+  const checkIns = await db.checkIn.findMany({
+    where: { userId: auth.userId },
+    orderBy: { date: 'desc' },
+    select: { id: true, date: true, isSixWeek: true, notes: true },
+  });
+
   // Conditioning card (issue #135, display-only): weekly cardio minutes /
   // distance / sessions over the last 8 weeks, derived from the cardio sets
   // already fetched for the window. The card stays hidden until the user has
@@ -472,6 +480,16 @@ export default async function ProgressPage(
           <TrendingUp className="size-6" />
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
         </div>
+
+        <CheckInSection
+          unit={unit}
+          checkIns={checkIns.map((c) => ({
+            id: c.id,
+            date: c.date.toISOString(),
+            isSixWeek: c.isSixWeek,
+            notes: c.notes,
+          }))}
+        />
 
         <BodyweightCard
           entries={bodyweightEntries.map((e) => ({

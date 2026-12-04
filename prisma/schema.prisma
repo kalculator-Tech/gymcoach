@@ -79,6 +79,8 @@ model User {
   // Program (so they survive switching or editing programs).
   cardioRule        String?
   absTargetPerWeek  Int?               @default(4)
+  // D2 Coach personal layer (Phase 4): weekly and week-6 check-ins.
+  checkIns          CheckIn[]
 }
 
 // Personal access tokens for remote MCP clients such as ChatGPT. Only a
@@ -807,4 +809,25 @@ model SupplementLog {
   loggedAt   DateTime       @default(now())
 
   @@unique([userId, date, supplement])
+}
+
+// ============================================================
+// D2 Coach personal layer (Phase 4): weekly and week-6 check-ins.
+// Weight, waist and photos reuse GymCoach's existing BodyweightEntry,
+// BodyMeasurement and ProgressPhoto - this row only records the check-in
+// event itself (date, whether it's the week-6 one, and its free-text
+// notes), so nothing else here duplicates those tables.
+// ============================================================
+
+model CheckIn {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      DateTime @default(now())
+  isSixWeek Boolean  @default(false)
+  // Week-6: how clothes fit, energy, strength. Free text, same as every
+  // other note field in this schema.
+  notes     String?
+
+  @@index([userId, date])
 }
