@@ -37,6 +37,26 @@ export default async function NewProgramPage() {
           </CardContent>
         </Card>
 
+        {/* D2 Coach personal layer (Phase 2): week-structure templates
+            (layout only, no exercises). Hardcoded English, not part of
+            upstream GymCoach's i18n. */}
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 pt-6">
+            <div className="flex min-w-0 items-start gap-3">
+              <LayoutTemplate className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+              <div className="min-w-0">
+                <p className="text-sm font-medium">D2 split templates</p>
+                <p className="text-xs text-muted-foreground">
+                  Pick a week layout, then add exercises and sets yourself.
+                </p>
+              </div>
+            </div>
+            <Button asChild variant="outline" className="min-h-tap shrink-0">
+              <Link href="/programs/new/d2-split">Browse</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
         <ProgramCreateForm />
       </div>
     </main>

@@ -74,6 +74,11 @@ model User {
   dietLogs          DietLog[]
   cheatMealUsages   CheatMealUsage[]
   supplementLogs    SupplementLog[]
+  // D2 Coach personal layer (Phase 2): standing week-structure reminders
+  // that accompany whichever split template is active, not tied to one
+  // Program (so they survive switching or editing programs).
+  cardioRule        String?
+  absTargetPerWeek  Int?               @default(4)
 }
 
 // Personal access tokens for remote MCP clients such as ChatGPT. Only a

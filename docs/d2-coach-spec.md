@@ -71,10 +71,40 @@ they're saved.
 Simple daily checklist: whey, creatine, omega 3, multivitamin, magnesium.
 No yohimbine or similar stimulants in defaults.
 
-## Phase 2 — Week structure templates (not yet pasted)
+## Phase 2 — Week structure (templates)
 
-## Phase 4 — Check-ins (not yet pasted)
-Weekly/6-week check-ins with photo comparison — expected to mostly reuse
-GymCoach's existing progress-photo feature.
+Ahmad's two old programs are references for layout only. Use them as
+templates, not fixed numbers:
 
-## Phase 5 — AI coach layer (not yet pasted, deferred until `ANTHROPIC_API_KEY` is set)
+- Split template A: Legs / Chest+Triceps / Off / Back+Biceps /
+  Shoulders+Triceps+Abs / Chest / Off.
+- Split template B: Push / Pull / Legs, 3 days on, 1 off, repeat.
+- Abs block 4 times a week.
+- Cardio rule field (e.g. "20 min stairs, 5×/week, not on leg day").
+
+Ahmad picks a template, then edits exercises and sets freely.
+
+## Phase 4 — Check-ins and photos
+
+- Weekly: weight, waist, optional photo.
+- Week 6 check-in: front / side / back photos in the same light and pose,
+  plus notes (how clothes fit, energy, strength).
+- Side-by-side compare of any two dates (GymCoach already has this; reuse).
+- Photos stay on Ahmad's own server.
+
+## Phase 5 — Claude as coach
+
+Uses the existing GymCoach AI hook with `ANTHROPIC_API_KEY` in `.env`
+(added later; everything else must work without it).
+
+Coach jobs:
+1. After each session: short note. Which top sets went up, which stalled,
+   any pain flags.
+2. Weekly debrief: training progress, diet adherence (low/high days,
+   cheat meal), cardio done.
+3. Week 6 review: compare photos and numbers, suggest changes to portions
+   or exercises.
+4. Chat: answers questions using Ahmad's data.
+
+Coach tone: direct, short, like a coach texting. Plain words.
+Cost guard: one debrief per week by default, photos only at check-ins.

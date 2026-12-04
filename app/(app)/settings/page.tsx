@@ -10,6 +10,7 @@ import { cardioDistanceUnit } from '@/lib/cardio';
 import { GymProfilesSection } from '@/components/settings/gym-profiles-section';
 import { McpSection } from '@/components/settings/mcp-section';
 import { DietCycleSection } from '@/components/settings/diet-cycle-section';
+import { TrainingRemindersSection } from '@/components/settings/training-reminders-section';
 
 export default async function SettingsPage() {
   const t = await getTranslations('settings');
@@ -29,6 +30,8 @@ export default async function SettingsPage() {
         distanceUnit: true,
         effortScale: true,
         activeGymId: true,
+        cardioRule: true,
+        absTargetPerWeek: true,
       },
     }),
     db.gym.findMany({
@@ -98,6 +101,11 @@ export default async function SettingsPage() {
         <DietCycleSection
           initialHighDayOfWeek={dietCycleSettings?.highDayOfWeek ?? 6}
           initialCheatMealTargetKcal={dietCycleSettings?.cheatMealTargetKcal ?? 875}
+        />
+
+        <TrainingRemindersSection
+          initialCardioRule={user?.cardioRule ?? null}
+          initialAbsTargetPerWeek={user?.absTargetPerWeek ?? 4}
         />
 
         <ImportSection distanceUnit={cardioDistanceUnit(user)} />

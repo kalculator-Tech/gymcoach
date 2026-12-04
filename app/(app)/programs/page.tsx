@@ -13,13 +13,20 @@ export default async function ProgramsPage() {
   const format = await getFormatter();
   const locale = await getLocale();
   const session = await requireSession();
-  const programs = await db.program.findMany({
-    where: { userId: session.userId },
-    orderBy: [{ isActive: 'desc' }, { startDate: 'desc' }],
-    include: {
-      _count: { select: { workouts: true, sessions: true } },
-    },
-  });
+  const [programs, user] = await Promise.all([
+    db.program.findMany({
+      where: { userId: session.userId },
+      orderBy: [{ isActive: 'desc' }, { startDate: 'desc' }],
+      include: {
+        _count: { select: { workouts: true, sessions: true } },
+      },
+    }),
+    db.user.findUnique({
+      where: { id: session.userId },
+      select: { cardioRule: true, absTargetPerWeek: true },
+    }),
+  ]);
+  const hasReminders = Boolean(user?.cardioRule) || Boolean(user?.absTargetPerWeek);
 
   return (
     <main className="flex-1 px-4 py-6">
@@ -46,6 +53,28 @@ export default async function ProgramsPage() {
             </Button>
           </div>
         </div>
+
+        {/* D2 Coach personal layer (Phase 2): standing reminders that
+            accompany whichever split is active. Hardcoded English, not
+            part of upstream GymCoach's i18n. */}
+        {hasReminders && (
+          <Card>
+            <CardContent className="flex flex-col gap-1 pt-6 text-sm">
+              {user?.absTargetPerWeek ? (
+                <p>
+                  <span className="text-muted-foreground">Abs: </span>
+                  {user.absTargetPerWeek}x/week
+                </p>
+              ) : null}
+              {user?.cardioRule ? (
+                <p>
+                  <span className="text-muted-foreground">Cardio: </span>
+                  {user.cardioRule}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+        )}
 
         {programs.length === 0 ? (
           <Card>
