@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { getHomeInsight } from '@/lib/home-insight';
 import { getTrainingDisplayName } from '@/i18n/training-names';
+import { dayTypeForDate, startOfDay } from '@/lib/diet';
 
 const DAY_KEYS = [
   'monday',
@@ -49,6 +50,17 @@ export default async function DashboardPage() {
   // call; null on a brand-new account with no history.
   const insight = await getHomeInsight(session.userId, new Date(), locale);
 
+  // D2 Coach personal layer (Phase 3): a compact link to today's menu, shown
+  // only once a menu has actually been seeded for this user.
+  const today = startOfDay(new Date());
+  const [dietSettings, dietSlotCount, dietLoggedToday] = await Promise.all([
+    db.dietCycleSettings.findUnique({ where: { userId: session.userId } }),
+    db.mealSlot.count({ where: { userId: session.userId } }),
+    db.dietLog.count({ where: { userId: session.userId, date: today } }),
+  ]);
+  const dietDayType =
+    dietSlotCount > 0 ? dayTypeForDate(today, dietSettings?.highDayOfWeek ?? 6) : null;
+
   return (
     <main className="flex-1 px-4 py-6">
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -70,6 +82,24 @@ export default async function DashboardPage() {
                 </CardTitle>
                 <CardDescription>{insight.detail}</CardDescription>
               </CardHeader>
+            </Card>
+          </Link>
+        )}
+
+        {dietDayType && (
+          <Link href="/diet" className="block">
+            <Card className="transition-colors hover:bg-accent/40">
+              <CardContent className="flex items-center justify-between gap-3 p-3">
+                <div>
+                  <p className="text-sm font-medium">Diet</p>
+                  <p className="text-xs text-muted-foreground">
+                    {dietLoggedToday}/{dietSlotCount} meals logged
+                  </p>
+                </div>
+                <Badge variant={dietDayType === 'HIGH' ? 'default' : 'secondary'}>
+                  {dietDayType === 'HIGH' ? 'High carb day' : 'Low carb day'}
+                </Badge>
+              </CardContent>
             </Card>
           </Link>
         )}

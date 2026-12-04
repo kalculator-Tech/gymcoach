@@ -68,6 +68,12 @@ model User {
   mcpBackfillAudits McpHistoricalEquipmentBackfillAudit[]
   activeGymId       String?
   activeGym         Gym?               @relation("ActiveGym", fields: [activeGymId], references: [id], onDelete: SetNull)
+  // D2 Coach personal layer (Phase 3): menu-style carb-cycling diet module.
+  dietCycleSettings DietCycleSettings?
+  mealSlots         MealSlot[]
+  dietLogs          DietLog[]
+  cheatMealUsages   CheatMealUsage[]
+  supplementLogs    SupplementLog[]
 }
 
 // Personal access tokens for remote MCP clients such as ChatGPT. Only a
@@ -666,4 +672,134 @@ model ReadinessCheckin {
   createdAt    DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+// ============================================================
+// D2 Coach personal layer (Phase 3): menu-style carb-cycling diet module.
+// See docs/d2-coach-spec.md. Never stores the source book's text - only
+// Ahmad's own menu (foods/grams) and logs.
+// ============================================================
+
+enum DietDayType {
+  LOW
+  HIGH
+}
+
+enum SupplementType {
+  WHEY
+  CREATINE
+  OMEGA3
+  MULTIVITAMIN
+  MAGNESIUM
+}
+
+// One per user. The week's single HIGH (carb-up) day is a fixed weekday
+// (1 = Monday .. 7 = Sunday, matching Workout.dayOfWeek), not a rolling
+// counter: every other day of the week is LOW (default 6 low + 1 high,
+// spec 3.2). Picking the weekday up front, instead of inferring it from
+// actual training each day, is what "high day must be a training day" means
+// in practice here - it's set once to a day Ahmad actually trains.
+model DietCycleSettings {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  highDayOfWeek       Int      @default(6)
+  cheatMealTargetKcal Int      @default(875)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// A meal slot in the day's menu (e.g. "Breakfast", "Post-workout shake"),
+// spec 3.1. trainingOnly hides a slot (the shake) on a day with no session.
+model MealSlot {
+  id           String       @id @default(cuid())
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  timeOfDay    String
+  order        Int
+  trainingOnly Boolean      @default(false)
+  options      MealOption[]
+  logs         DietLog[]
+  createdAt    DateTime     @default(now())
+
+  @@index([userId, order])
+}
+
+// One of a slot's 1-2 options for a given day type (spec 3.1). "label" is a
+// short display name ("Option A"); the foods live in MealOptionFood.
+model MealOption {
+  id         String           @id @default(cuid())
+  mealSlotId String
+  mealSlot   MealSlot         @relation(fields: [mealSlotId], references: [id], onDelete: Cascade)
+  dayType    DietDayType
+  label      String
+  order      Int
+  foods      MealOptionFood[]
+  logs       DietLog[]
+  createdAt  DateTime         @default(now())
+
+  @@index([mealSlotId, dayType])
+}
+
+model MealOptionFood {
+  id           String     @id @default(cuid())
+  mealOptionId String
+  mealOption   MealOption @relation(fields: [mealOptionId], references: [id], onDelete: Cascade)
+  food         String
+  grams        Float
+  order        Int
+}
+
+// One logged meal for one calendar day (spec 3.1: tap the slot, tap the
+// option eaten, done). mealOptionId is set for a normal log; isOther covers
+// "ate something else" (free text and/or a photo via otherPhotoPath, stored
+// the same way as ProgressPhoto - see lib/diet-photo.ts). Re-logging the same
+// slot on the same day updates this row (upsert) rather than adding another.
+model DietLog {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date           DateTime
+  mealSlotId     String
+  mealSlot       MealSlot    @relation(fields: [mealSlotId], references: [id], onDelete: Cascade)
+  dayType        DietDayType
+  mealOptionId   String?
+  mealOption     MealOption? @relation(fields: [mealOptionId], references: [id], onDelete: SetNull)
+  isOther        Boolean     @default(false)
+  otherNote      String?
+  otherPhotoPath String?
+  isCheatMeal    Boolean     @default(false)
+  loggedAt       DateTime    @default(now())
+
+  @@unique([userId, date, mealSlotId])
+  @@index([userId, date])
+}
+
+// One cheat meal per cycle (spec 3.3). weekStart is the Monday 00:00 of the
+// week the high day falls in, so "one per cycle" is enforced by the unique
+// constraint instead of a counter that could drift.
+model CheatMealUsage {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStart  DateTime
+  mealSlotId String
+  usedAt     DateTime @default(now())
+
+  @@unique([userId, weekStart])
+}
+
+// Daily supplement checklist (spec 3.5): a fixed list of five, defined in
+// code (lib/diet.ts SUPPLEMENTS), not user-configurable.
+model SupplementLog {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date       DateTime
+  supplement SupplementType
+  taken      Boolean        @default(true)
+  loggedAt   DateTime       @default(now())
+
+  @@unique([userId, date, supplement])
 }

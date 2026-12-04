@@ -9,12 +9,13 @@ import { ImportSection } from '@/components/settings/import-section';
 import { cardioDistanceUnit } from '@/lib/cardio';
 import { GymProfilesSection } from '@/components/settings/gym-profiles-section';
 import { McpSection } from '@/components/settings/mcp-section';
+import { DietCycleSection } from '@/components/settings/diet-cycle-section';
 
 export default async function SettingsPage() {
   const t = await getTranslations('settings');
   const common = await getTranslations('common');
   const auth = await requireSession();
-  const [user, gyms, exercises, mcpTokens] = await Promise.all([
+  const [user, gyms, exercises, mcpTokens, dietCycleSettings] = await Promise.all([
     db.user.findUnique({
       where: { id: auth.userId },
       select: {
@@ -51,6 +52,7 @@ export default async function SettingsPage() {
         lastUsedAt: true,
       },
     }),
+    db.dietCycleSettings.findUnique({ where: { userId: auth.userId } }),
   ]);
 
   return (
@@ -91,6 +93,11 @@ export default async function SettingsPage() {
           initialGyms={gyms}
           activeGymId={user?.activeGymId ?? null}
           exercises={exercises}
+        />
+
+        <DietCycleSection
+          initialHighDayOfWeek={dietCycleSettings?.highDayOfWeek ?? 6}
+          initialCheatMealTargetKcal={dietCycleSettings?.cheatMealTargetKcal ?? 875}
         />
 
         <ImportSection distanceUnit={cardioDistanceUnit(user)} />

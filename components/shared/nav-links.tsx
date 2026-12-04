@@ -13,6 +13,10 @@ const LINKS = [
   { href: '/chat', label: 'chat' },
   { href: '/programs', label: 'programs' },
   { href: '/exercises', label: 'catalog' },
+  // Personal layer (D2 Coach, Phase 3): not part of upstream GymCoach, so this
+  // one label is hardcoded English rather than threaded through all 11 of the
+  // app's message catalogs - same precedent as the rest of this fork's UI.
+  { href: '/diet', label: null },
   { href: '/settings', label: 'settings' },
 ] as const;
 
@@ -36,7 +40,7 @@ export function NavLinks() {
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {t(link.label)}
+            {link.label ? t(link.label) : 'Diet'}
           </Link>
         );
       })}
